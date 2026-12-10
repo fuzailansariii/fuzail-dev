@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Space_Mono, Syne } from "next/font/google";
+import { JetBrains_Mono, Space_Mono, Syne } from "next/font/google";
 import "./globals.css";
 import AuroraBg from "@/components/layout/aurora-bg";
-import Cursor from "@/components/layout/cursor";
 import Providers from "@/components/providers";
+import { themeScript } from "@/components/ui/theme-toggle";
 import { Toaster } from "sonner";
 
 const syne = Syne({
@@ -16,6 +16,12 @@ const mono = Space_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
   weight: ["400", "700"],
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  weight: ["400", "500", "700"],
 });
 
 export const metadata: Metadata = {
@@ -31,12 +37,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${mono.variable} h-full antialiased overflow-x-hidden`}
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${syne.variable} ${mono.variable} ${jetbrains.variable} h-full antialiased overflow-x-hidden`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col overflow-x-hidden">
         <Providers>
           <AuroraBg />
-          <Cursor />
           <Toaster />
           {children}
         </Providers>

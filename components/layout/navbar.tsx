@@ -1,204 +1,215 @@
 "use client";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
-import { useEffect, useState } from "react";
-import { useActiveSection } from "@/hooks/useActiveSection";
-import StatusIndicator from "../ui/status-indicator";
-import Button from "../ui/button";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
+import { useActiveSection, type SectionId } from "@/hooks/useActiveSection";
+import { cn } from "@/lib/utils";
 import Model from "../ui/model";
+import ThemeToggle from "../ui/theme-toggle";
+
+const NAV_LINKS: SectionId[] = ["about", "stack", "work"];
+const MENU_LINKS: SectionId[] = [...NAV_LINKS, "contact"];
+
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+const glassPill = cn(
+  "inline-flex items-center rounded-full border border-chip px-3.5 py-2.5 text-[11.5px] text-muted transition-colors hover:border-accent hover:text-accent",
+  focusRing,
+);
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState<boolean>(false);
-  const [menuOpen, setMenuOpen] = useState<boolean>(false);
-  const [projectModal, setProjectModal] = useState<boolean>(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [projectModal, setProjectModal] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   const { user, isLoaded } = useUser();
   const { signOut } = useClerk();
-
   const isAdmin = isLoaded && user?.publicMetadata.role === "admin";
 
-  useActiveSection();
+  const active = useActiveSection();
 
+  // A little wider at the top of the page, compact once the page scrolls.
+  const [compact, setCompact] = useState(false);
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", (y) => setCompact(y > 40));
+  const reduceMotion = useReducedMotion();
+  const resize = { duration: reduceMotion ? 0 : 0.45, ease: [0.65, 0, 0.35, 1] as const };
+
+  // Close the phone menu on Escape or a click outside it.
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const onPointer = (e: PointerEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setMenuOpen(false);
     };
-
-    window.addEventListener("scroll", handleScroll);
-
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (menuOpen) {
-      document.documentElement.style.overflow = "hidden";
-      document.body.style.overflow = "hidden";
-      document.body.style.touchAction = "none";
-    } else {
-      document.documentElement.style.overflow = "";
-      document.body.style.overflow = "";
-      document.body.style.touchAction = "";
-    }
-
-    return () => {
-      document.documentElement.style.overflow = "";
-      document.body.style.overflow = "";
-      document.body.style.touchAction = "";
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
     };
   }, [menuOpen]);
 
-  const navLinks = ["About", "Stack", "Work", "Contact"];
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
       <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
+        initial={{ y: -8 }}
+        animate={{ y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className={`
-        fixed top-0 left-0 right-0 z-100
-        transition-all duration-300
-        ${
-          scrolled
-            ? "border-b border-b1 bg-bg/88 backdrop-blur-md"
-            : menuOpen
-              ? ""
-              : "bg-transparent"
-        }
-            `}
+        className="pointer-events-none fixed inset-x-0 top-4 z-100 flex justify-center px-4 font-jb"
       >
-        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-8">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="font-mono-ui text-[15px] font-bold relative z-120"
-          >
-            fuzail
-            <span className="text-v2">.in</span>
-          </Link>
-
-          {/* Nav Links */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((nav) => (
-              <Link
-                key={nav}
-                href={`#${nav.toLowerCase()}`}
-                className="font-mono-ui text-[11px] uppercase tracking-widest text-t3 transition-colors duration-200 hover:text-tx"
-              >
-                {nav}
-              </Link>
-            ))}
-          </div>
-
-          {/* Status Indicator */}
-          {isLoaded && isAdmin ? (
-            <div className="hidden md:flex items-center gap-3">
-              <Button
-                title="Add Project"
-                variant="ghost"
-                onClick={() => setProjectModal(true)}
-              />
-              <Button
-                title="Sign Out"
-                variant="primary"
-                onClick={() => signOut()}
-              />
-            </div>
-          ) : (
-            <StatusIndicator className="hidden md:flex text-[11px] uppercase" />
-          )}
-
-          {/* Hamburger */}
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden flex flex-col gap-1.5 p-2 relative z-110"
-            aria-label="Toggle menu"
-            aria-expanded={menuOpen}
-          >
-            <span
-              className={`block w-5 h-px bg-tx transition-all duration-300 ${menuOpen ? "rotate-45 translate-y-2" : ""}`}
-            />
-            <span
-              className={`block w-5 h-px bg-tx transition-all duration-300 ${menuOpen ? "opacity-0" : ""}`}
-            />
-            <span
-              className={`block w-5 h-px bg-tx transition-all duration-300 ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`}
-            />
-          </button>
-        </nav>
-      </motion.header>
-      {/* Mobile Overlay */}
-      <AnimatePresence mode="wait">
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed top-16 left-0 right-0 bottom-0 z-40 bg-bg backdrop-blur-xl flex flex-col items-center justify-center gap-10 md:hidden"
-          >
-            {navLinks.map((nav, i) => (
-              <motion.div
-                key={nav}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 12 }}
-                transition={{ duration: 0.28, delay: i * 0.06 }}
-              >
-                <Link
-                  href={`#${nav.toLowerCase()}`}
-                  onClick={() => setMenuOpen(false)}
-                  className="font-mono-ui text-[15px] uppercase tracking-[0.18em] text-t2 hover:text-tx transition-colors duration-200"
-                >
-                  {nav}
-                </Link>
-              </motion.div>
-            ))}
-
-            {/* Available status in mobile menu */}
-            {isLoaded && isAdmin ? (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 12 }}
-                transition={{ duration: 0.28, delay: 0.3 }}
-                className="md:hidden flex flex-col items-center gap-8"
-              >
-                <Button
-                  title="Add Project"
-                  variant="ghost"
-                  className="border-none text-[15px]"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setProjectModal(true);
-                  }}
-                />
-                <Button
-                  title="Sign Out"
-                  variant="primary"
-                  className="text-[15px]"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    signOut();
-                  }}
-                />
-              </motion.div>
-            ) : (
-              <StatusIndicator
-                animate
-                animationDelay={navLinks.length * 0.06 + 0.1}
-                className="absolute bottom-12 text-[10px] text-t3 uppercase"
-              />
+        <div ref={wrapRef} className="pointer-events-auto w-fit max-w-full">
+          <motion.nav
+            layout
+            transition={resize}
+            // Exact half of the 54px height: motion keeps it round while resizing (999 turns oval).
+            style={{ borderRadius: 27 }}
+            aria-label="Main"
+            className={cn(
+              "glass flex items-center py-1.5 pr-1.5 pl-5",
+              compact ? "gap-2 sm:gap-4" : "gap-3 sm:gap-10 sm:pl-7",
             )}
-          </motion.div>
-        )}
-        {projectModal && (
-          <Model onClose={() => setProjectModal(false)} mode="create" />
-        )}
-      </AnimatePresence>
+          >
+            <motion.div layout="position" transition={resize}>
+              <Link
+                href="/"
+                onClick={closeMenu}
+                className={cn("rounded text-[13px] font-bold text-tx", focusRing)}
+              >
+                fuzail<span className="text-accent">.in</span>
+              </Link>
+            </motion.div>
+
+            <motion.div layout="position" transition={resize} className="hidden items-center gap-1 sm:flex">
+              {NAV_LINKS.map((id) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={active === id ? "location" : undefined}
+                  className={cn(
+                    "rounded-full px-3.5 py-2.5 text-[12px] transition-colors hover:bg-soft hover:text-accent",
+                    active === id ? "text-accent" : "text-muted",
+                    focusRing,
+                  )}
+                >
+                  {id}
+                </a>
+              ))}
+            </motion.div>
+
+            <motion.div layout="position" transition={resize} className="flex items-center gap-1 sm:gap-1.5">
+              {isAdmin && (
+                <div className="hidden items-center gap-1.5 sm:flex">
+                  <button type="button" onClick={() => setProjectModal(true)} className={glassPill}>
+                    + project
+                  </button>
+                  <button type="button" onClick={() => signOut()} className={glassPill}>
+                    sign out
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
+                className={cn(glassPill, "text-tx sm:hidden")}
+              >
+                {menuOpen ? "close" : "menu"}
+              </button>
+
+              <ThemeToggle />
+
+              {!isAdmin && (
+                <a
+                  href="#contact"
+                  className={cn(
+                    "rounded-full bg-accent px-5 py-2.5 text-xs font-medium text-ink transition-[translate] duration-200 hover:-translate-y-0.5",
+                    focusRing,
+                  )}
+                >
+                  Hire me
+                </a>
+              )}
+            </motion.div>
+          </motion.nav>
+
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.div
+                id="mobile-menu"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                className="glass mt-2.5 min-w-[210px] rounded-[18px] p-2 sm:hidden"
+              >
+                {MENU_LINKS.map((id) => (
+                  <a
+                    key={id}
+                    href={`#${id}`}
+                    onClick={closeMenu}
+                    aria-current={active === id ? "location" : undefined}
+                    className={cn(
+                      "flex min-h-[46px] items-center rounded-xl px-4 text-[13px] transition-colors hover:bg-soft hover:text-accent",
+                      active === id ? "text-accent" : "text-muted",
+                      focusRing,
+                    )}
+                  >
+                    {id}
+                  </a>
+                ))}
+
+                {isAdmin && (
+                  <div className="mt-1.5 flex flex-col border-t border-soft pt-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeMenu();
+                        setProjectModal(true);
+                      }}
+                      className={cn(
+                        "flex min-h-[46px] items-center rounded-xl px-4 text-[13px] text-muted transition-colors hover:bg-soft hover:text-accent",
+                        focusRing,
+                      )}
+                    >
+                      + add project
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeMenu();
+                        signOut();
+                      }}
+                      className={cn(
+                        "flex min-h-[46px] items-center rounded-xl px-4 text-[13px] text-muted transition-colors hover:bg-soft hover:text-accent",
+                        focusRing,
+                      )}
+                    >
+                      sign out
+                    </button>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </motion.header>
+
+      {projectModal && (
+        <Model onClose={() => setProjectModal(false)} mode="create" />
+      )}
     </>
   );
 }

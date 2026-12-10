@@ -1,0 +1,16 @@
+{
+  "framework": "react-tsx",
+  "dir": "components/icons",
+  "importAlias": "@/components/icons",
+  "variant": "stroke",
+  "icons": {
+    "moon": {
+      "name": "moon",
+      "variant": "stroke"
+    },
+    "sun": {
+      "name": "sun",
+      "variant": "stroke"
+    }
+  }
+}
