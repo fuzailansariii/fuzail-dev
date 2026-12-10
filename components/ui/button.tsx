@@ -24,12 +24,11 @@ export default function Button({
   onClick,
 }: ButtonProps) {
   const base =
-    "rounded px-7 py-3 font-mono-ui text-[10px] uppercase tracking-[0.12em] transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0";
+    "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[13px] font-medium transition-[translate,background-color,border-color,color] duration-200 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50";
 
   const variants = {
-    primary:
-      "bg-v1 text-white hover:bg-[#6d28d9] hover:shadow-[0_10px_32px_rgba(124,58,237,0.45)]",
-    ghost: "border border-b2 text-t2 hover:border-v2 hover:text-tx",
+    primary: "bg-accent text-ink",
+    ghost: "glass text-tx hover:border-accent hover:text-accent",
   };
 
   const classes = cn(base, variants[variant], className);

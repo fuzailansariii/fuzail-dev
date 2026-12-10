@@ -4,13 +4,7 @@ import { animateView } from "motion";
 import { motion, useReducedMotion } from "motion/react";
 import { MoonIcon, SunIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
-
-type Theme = "dark" | "light";
-
-export const THEME_KEY = "fz-theme";
-
-// Runs in <head> before paint, so a saved light theme never flashes dark.
-export const themeScript = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}catch(e){}})()`;
+import { applyTheme, type Theme } from "@/lib/theme";
 
 const subscribe = (onChange: () => void) => {
   const observer = new MutationObserver(onChange);
@@ -37,12 +31,7 @@ export default function ThemeToggle({ className }: { className?: string }) {
 
   const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
     setClicked(true);
-    const apply = () => {
-      document.documentElement.dataset.theme = next;
-      try {
-        localStorage.setItem(THEME_KEY, next);
-      } catch {}
-    };
+    const apply = () => applyTheme(next);
 
     if (reduceMotion || !document.startViewTransition) return apply();
 
