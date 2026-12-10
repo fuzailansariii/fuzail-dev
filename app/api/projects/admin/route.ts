@@ -1,10 +1,7 @@
 import { errorResponse, successResponse } from "@/lib/helper/api-response";
 import { requireAdmin } from "@/lib/helper/auth";
 import { validateRequest } from "@/lib/helper/validate";
-import {
-  projectSchema,
-  ProjectFormData,
-} from "@/lib/validation/validation.projects";
+import { projectSchema } from "@/lib/validation/validation.projects";
 import { db } from "@/src/db";
 import { project } from "@/src/db/schema";
 import { revalidatePath } from "next/cache";

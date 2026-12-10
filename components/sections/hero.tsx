@@ -4,8 +4,6 @@ import Container from "../ui/container";
 import TerminalCard from "../terminal-card";
 import SocialLinks from "../ui/social-links";
 import Button from "../ui/button";
-import { useClerk, useUser } from "@clerk/nextjs";
-import { useState } from "react";
 
 export default function Hero() {
   return (

@@ -2,7 +2,6 @@ import {
   pgTable,
   text,
   boolean,
-  integer,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";

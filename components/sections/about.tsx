@@ -118,7 +118,7 @@ export default function About() {
               <span className="text-tx ml-4">{"  "}</span>
               <span className="text-green-400">name</span>
               <span className="text-tx">: </span>
-              <span className="text-yellow-400">"Fuzail Ansari"</span>
+              <span className="text-yellow-400">{'"Fuzail Ansari"'}</span>
               <span className="text-tx">,</span>
             </p>
 
@@ -127,7 +127,7 @@ export default function About() {
               <span className="text-tx ml-4">{"  "}</span>
               <span className="text-green-400">role</span>
               <span className="text-tx">: </span>
-              <span className="text-yellow-400">"Full Stack Developer"</span>
+              <span className="text-yellow-400">{'"Full Stack Developer"'}</span>
               <span className="text-tx">,</span>
             </p>
 
@@ -136,7 +136,7 @@ export default function About() {
               <span className="text-tx ml-4">{"  "}</span>
               <span className="text-green-400">experience</span>
               <span className="text-tx">: </span>
-              <span className="text-yellow-400">"2+ year"</span>
+              <span className="text-yellow-400">{'"2+ year"'}</span>
               <span className="text-tx">,</span>
             </p>
 
@@ -145,7 +145,7 @@ export default function About() {
               <span className="text-tx ml-4">{"  "}</span>
               <span className="text-green-400">location</span>
               <span className="text-tx">: </span>
-              <span className="text-yellow-400">"India"</span>
+              <span className="text-yellow-400">{'"India"'}</span>
               <span className="text-tx">,</span>
             </p>
 
@@ -157,15 +157,15 @@ export default function About() {
               <span className="text-tx ml-4">{"  "}</span>
               <span className="text-green-400">stack</span>
               <span className="text-tx">: [</span>
-              <span className="text-yellow-400">"Next.js"</span>
+              <span className="text-yellow-400">{'"Next.js"'}</span>
               <span className="text-tx">, </span>
-              <span className="text-yellow-400">"TypeScript"</span>
+              <span className="text-yellow-400">{'"TypeScript"'}</span>
               <span className="text-tx">, </span>
-              <span className="text-yellow-400">"PostgreSQL"</span>
+              <span className="text-yellow-400">{'"PostgreSQL"'}</span>
               <span className="text-tx">, </span>
-              <span className="text-yellow-400">"Drizzle"</span>
+              <span className="text-yellow-400">{'"Drizzle"'}</span>
               <span className="text-tx">, </span>
-              <span className="text-yellow-400">"Docker"</span>
+              <span className="text-yellow-400">{'"Docker"'}</span>
               <span className="text-tx">],</span>
             </p>
 
@@ -179,7 +179,7 @@ export default function About() {
               {["Next.js", "TypeScript", "PostgreSQL", "Drizzle", "Docker"].map(
                 (s) => (
                   <p key={s} className="ml-8">
-                    <span className="text-yellow-400">"{s}"</span>
+                    <span className="text-yellow-400">{`"${s}"`}</span>
                     <span className="text-tx">,</span>
                   </p>
                 ),
@@ -194,9 +194,9 @@ export default function About() {
               <span className="text-tx ml-4">{"  "}</span>
               <span className="text-green-400">learning</span>
               <span className="text-tx">: [</span>
-              <span className="text-yellow-400">"DevOps"</span>
+              <span className="text-yellow-400">{'"DevOps"'}</span>
               <span className="text-tx">, </span>
-              <span className="text-yellow-400">"AWS"</span>
+              <span className="text-yellow-400">{'"AWS"'}</span>
               <span className="text-tx">],</span>
             </p>
             {/* availableForWork */}
