@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { startTransition, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { toast } from "sonner";
 import axios from "axios";
-import Container from "../ui/container";
-import SectionLabel from "../ui/section-label";
-import { FeaturedProjectCard, ProjectCard } from "../ui/project-card";
+import { Briefcase } from "lucide-react";
 import { Project } from "@/src/db/schema";
+import { ProjectCard } from "../ui/project-card";
+import SectionHeading from "../ui/section-heading";
+import Button from "../ui/button";
+import Container from "../ui/container";
 import Modal from "../ui/model";
 
 interface ProjectsClientProps {
@@ -16,17 +18,15 @@ interface ProjectsClientProps {
   isAdmin: boolean;
 }
 
-export default function ProjectsClient({
-  projects,
-  isAdmin,
-}: ProjectsClientProps) {
+export default function ProjectsClient({ projects, isAdmin }: ProjectsClientProps) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const featuredProject = projects.find((p) => p.featured);
-  const regularProjects = projects.filter((p) => !p.featured);
+  const featured = projects.filter((p) => p.featured);
+  const rest = projects.filter((p) => !p.featured);
+
+  const refresh = () => startTransition(() => router.refresh());
 
   const handleEdit = (project: Project) => {
     setSelectedProject(project);
@@ -37,72 +37,72 @@ export default function ProjectsClient({
     try {
       await axios.delete(`/api/projects/admin/${id}`);
       toast.success("Project deleted");
-      startTransition(() => router.refresh());
-    } catch {
-      toast.error("Failed to delete project");
+      refresh();
+    } catch (error) {
+      const message = axios.isAxiosError(error) ? error.response?.data?.error : undefined;
+      toast.error(message ?? "Could not delete the project. Try again.");
     }
   };
 
-  const handleSuccess = () => {
-    startTransition(() => router.refresh());
-  };
+  const cardProps = (project: Project, index: number) => ({
+    project,
+    index,
+    isAdmin,
+    onEdit: () => handleEdit(project),
+    onDelete: () => handleDelete(project.id),
+  });
 
   return (
-    <section id="work" className="relative py-28 lg:py-36">
-      <div className="pointer-events-none absolute left-0 bottom-0 h-[400px] w-[400px] rounded-full bg-[radial-gradient(circle,#7c3aed,transparent)] opacity-[0.06] blur-[100px]" />
-
+    <section id="work" className="relative py-[clamp(52px,8vw,76px)]">
       <Container>
         <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          whileInView={{ y: 0, opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
+          initial={{ y: 16 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true, margin: "0px 0px -40px 0px" }}
+          transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
-          <SectionLabel count="03" label="Work" />
-          <h2 className="my-6 font-heading text-[clamp(2rem,5vw,5rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-tx">
-            Projects I've Shipped
-          </h2>
+          <SectionHeading
+            icon={<Briefcase size={17} strokeWidth={1.8} aria-hidden="true" />}
+            accent="Featured"
+            title="projects"
+            subtitle="Things I built and shipped"
+          />
         </motion.div>
 
-        {/* Add project button — admin only */}
         {isAdmin && (
-          <button
-            onClick={() => {
-              setSelectedProject(null);
-              setModalMode("create");
-            }}
-            className="mb-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-t3 hover:text-tx transition-colors"
-          >
-            + Add Project
-          </button>
+          <div className="-mt-4 mb-8 flex justify-center">
+            <Button
+              title="+ Add project"
+              variant="ghost"
+              onClick={() => {
+                setSelectedProject(null);
+                setModalMode("create");
+              }}
+            />
+          </div>
         )}
 
-        <div className="mt-4 overflow-hidden rounded-xl border border-b1">
-          {featuredProject && (
-            <FeaturedProjectCard
-              project={featuredProject}
-              isAdmin={isAdmin}
-              onEdit={() => handleEdit(featuredProject)}
-              onDelete={() => handleDelete(featuredProject.id)}
-            />
-          )}
-          <div className="grid grid-cols-1 md:grid-cols-2">
-            {regularProjects.map((project, idx) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                index={idx}
-                total={regularProjects.length}
-                isAdmin={isAdmin}
-                onEdit={() => handleEdit(project)}
-                onDelete={() => handleDelete(project.id)}
-              />
+        {projects.length === 0 && (
+          <p className="text-center text-[13px] text-muted">No projects yet.</p>
+        )}
+
+        {featured.length > 0 && (
+          <div className="mb-3.5 flex flex-wrap gap-3.5">
+            {featured.map((project, i) => (
+              <ProjectCard key={project.id} size="large" {...cardProps(project, i)} />
             ))}
           </div>
-        </div>
+        )}
+
+        {rest.length > 0 && (
+          <div className="flex flex-wrap gap-3.5">
+            {rest.map((project, i) => (
+              <ProjectCard key={project.id} size="small" {...cardProps(project, i)} />
+            ))}
+          </div>
+        )}
       </Container>
 
-      {/* Single modal instance */}
       {modalMode && (
         <Modal
           mode={modalMode}
@@ -111,7 +111,7 @@ export default function ProjectsClient({
             setModalMode(null);
             setSelectedProject(null);
           }}
-          onSuccess={handleSuccess}
+          onSuccess={refresh}
         />
       )}
     </section>

@@ -1,6 +1,7 @@
 "use client";
 
 import { createPortal } from "react-dom";
+import { cn } from "@/lib/utils";
 import Button from "./button";
 
 interface ConfirmDialogProps {
@@ -26,37 +27,41 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
   const content = (
     <div
-      className="fixed inset-0 z-60 bg-bg/80 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-110 flex items-center justify-center bg-bg/70 p-4 backdrop-blur-md"
       onClick={(e) => e.target === e.currentTarget && onCancel()}
     >
-      <div className="bg-s1 border border-b1 rounded-sm w-full max-w-[400px] p-6 flex flex-col gap-5">
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-desc"
+        className="glass flex w-full max-w-[400px] flex-col gap-5 rounded-2xl p-6"
+      >
         <div>
-          <h3 className="font-heading font-black text-lg uppercase tracking-tight text-tx">
+          <h3 id="confirm-title" className="text-[16px] font-bold text-tx">
             {title}
           </h3>
-          <p className="mt-1.5 font-mono text-[12px] leading-relaxed text-t2">
+          <p id="confirm-desc" className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
             {description}
           </p>
         </div>
 
-        <div className="flex gap-3 justify-end">
-          <Button
-            title={cancelLabel}
-            variant="ghost"
-            onClick={onCancel}
-            disabled={loading}
-          />
-          <button
-            onClick={onConfirm}
-            disabled={loading}
-            className={`px-5 py-2.5 rounded font-mono text-[10px] uppercase tracking-[0.12em] transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
-              variant === "danger"
-                ? "bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 hover:border-red-500"
-                : "bg-v1 border border-v1 text-white hover:bg-v2"
-            }`}
-          >
-            {loading ? "Deleting..." : confirmLabel}
-          </button>
+        <div className="flex justify-end gap-2.5">
+          <Button title={cancelLabel} variant="ghost" onClick={onCancel} disabled={loading} />
+          {variant === "danger" ? (
+            <button
+              type="button"
+              onClick={onConfirm}
+              disabled={loading}
+              className={cn(
+                "rounded-full border border-red-400/40 px-6 py-3 text-[13px] font-medium text-red-400 transition-colors hover:bg-red-400/10 disabled:pointer-events-none disabled:opacity-50",
+              )}
+            >
+              {loading ? "Deleting..." : confirmLabel}
+            </button>
+          ) : (
+            <Button title={confirmLabel} onClick={onConfirm} disabled={loading} />
+          )}
         </div>
       </div>
     </div>

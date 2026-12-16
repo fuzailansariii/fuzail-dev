@@ -1,99 +1,131 @@
 "use client";
-import { motion } from "motion/react";
-import Container from "../ui/container";
-import TerminalCard from "../terminal-card";
-import SocialLinks from "../ui/social-links";
+import Image from "next/image";
+import { motion, useReducedMotion } from "motion/react";
+import { FileIcon } from "@/components/icons";
 import Button from "../ui/button";
+import Container from "../ui/container";
+import LiveClock from "../ui/live-clock";
+import ScrambleText, { writeDuration } from "../ui/scramble-text";
+
+// Slides up on load. No opacity, so the server HTML is readable before JS runs.
+const rise = (delay: number) => ({
+  initial: { y: 16 },
+  animate: { y: 0 },
+  transition: { duration: 0.6, delay, ease: [0.25, 0.46, 0.45, 0.94] as const },
+});
+
+const LINE_1 = "Turning ideas into";
 
 export default function Hero() {
+  const reduceMotion = useReducedMotion();
+
   return (
-    <section className="relative overflow-hidden">
-      {/* Background Orb */}
-      <div className="pointer-events-none absolute top-[-150px] left-[-80px] h-[500px] w-[500px] max-w-[90vw] rounded-full bg-[radial-gradient(circle,#7c3aed,transparent)] opacity-10 blur-[80px]" />
-
-      <Container>
-        <div className="relative flex h-screen flex-col justify-center pt-24 pb-20 lg:pt-0 lg:pb-0 gap-5">
-          {/* ── Top name / role row ── */}
-          <motion.div
-            initial={{ y: 12, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="flex flex-col items-start gap-5"
+    <section className="relative pt-[clamp(120px,16vw,150px)] pb-[clamp(52px,8vw,76px)] text-center">
+      <Container className="flex flex-col items-center">
+        <motion.div
+          {...rise(0)}
+          className="glass mb-6 inline-flex items-center rounded-full p-1.5 text-left"
+        >
+          <motion.span
+            initial={{ scale: 0.6 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.1 }}
+            className="size-9 shrink-0 overflow-hidden rounded-full border border-accent/30"
           >
-            {/* Decorative line + dot */}
-
-            <motion.span
-              initial={{ width: 0 }}
-              animate={{ width: 60 }}
-              transition={{ duration: 0.5, delay: 0.15 }}
-              className="block h-px bg-linear-to-r from-v1 to-t3"
+            {/* Zoomed toward the top so the whole head fits the small circle. */}
+            <Image
+              src="/Avatar.png"
+              alt=""
+              width={108}
+              height={108}
+              preload
+              className="size-full origin-[50%_8%] scale-[1.35] object-cover"
             />
-            <span className="font-mono-ui text-[9px] sm:text-xs uppercase tracking-[0.22em] text-v3">
-              Mohd Fuzail Ansari&nbsp;&mdash;&nbsp;Full Stack Developer
-            </span>
-          </motion.div>
-          {/* ── Two-column grid ── */}
-          <div className="flex flex-col items-center justify-between gap-12 lg:flex-row">
-            {/* ── LEFT: Content ── */}
-            <div className="w-full md:w-[65%]">
-              {/* Headline */}
-              <motion.h1
-                initial={{ y: 24, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.65, delay: 0.3 }}
-                className="mb-5 font-heading text-center md:text-start text-[clamp(3rem,9vw,7rem)] font-extrabold leading-none tracking-[-0.045em]"
-              >
-                <span className="block text-tx">Building</span>
-                <span className="block bg-linear-to-br from-white via-v4 to-v1 bg-clip-text text-transparent">
-                  the Web.
+          </motion.span>
+
+          {/* Starts at width 0, then opens so the avatar slides left and the info appears. */}
+          <motion.span
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: "auto", opacity: 1 }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: 0.7, delay: 0.75, ease: [0.22, 1, 0.36, 1] }
+            }
+            className="hero-pill-info overflow-hidden whitespace-nowrap"
+          >
+            <span className="flex items-center gap-2.5 pr-2.5 pl-2.5 sm:gap-3">
+              <span className="flex flex-col">
+                <span className="text-[12px] leading-tight font-bold text-tx sm:text-[13px]">
+                  Mohd Fuzail Ansari
                 </span>
-              </motion.h1>
+                <span className="text-[11px] leading-tight text-dim">
+                  full-stack developer
+                </span>
+              </span>
+              <span aria-hidden="true" className="h-6.5 w-px bg-chip" />
+              <span className="inline-flex items-center gap-2 text-[11.5px] text-muted">
+                <motion.span
+                  aria-hidden="true"
+                  className="size-[7px] rounded-full bg-gr"
+                  animate={reduceMotion ? undefined : { opacity: [1, 0.3, 1] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                />
+                available
+              </span>
+            </span>
+          </motion.span>
+          {/* Without JS the info would stay hidden, so show it. */}
+          <noscript>
+            <style>{`.hero-pill-info{width:auto!important;opacity:1!important}`}</style>
+          </noscript>
+        </motion.div>
 
-              {/* ── Bottom row: subtext left + buttons right ── */}
-              <motion.div
-                initial={{ y: 18, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.52 }}
-                className="flex flex-col gap-6"
-              >
-                {/* Subtext */}
-                <p className="font-mono-ui text-sm text-center md:text-start leading-[1.85] text-t2">
-                  Next.js&nbsp;&middot;&nbsp;TypeScript&nbsp;&middot;&nbsp;PostgreSQL
-                  <br />
-                  Exploring DevOps.{" "}
-                  <span className="text-t3">Shipping things that matter.</span>
-                </p>
-
-                {/* Buttons */}
-                <div className="flex items-center justify-center md:justify-start gap-3 shrink-0">
-                  <Button title="View Work" variant="primary" href="#work" />
-                  <Button
-                    title="Resume"
-                    variant="ghost"
-                    href="/Fuzail-Ansari.pdf"
-                    target="_blank"
-                  />
-                </div>
-              </motion.div>
-            </div>
-
-            {/* ── RIGHT: Terminal Card ── */}
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.7, delay: 0.55, ease: "easeOut" }}
-              className="w-full flex-1 flex justify-center lg:justify-end"
-            >
-              <TerminalCard />
-            </motion.div>
-          </div>
-          {/* ── Social Links (vertical, right edge) ── */}
-          <SocialLinks
-            animate
-            orientation="vertical"
-            className="absolute top-1/2 -right-8 hidden -translate-y-1/2 xl:flex"
+        <motion.h1
+          {...rise(0.2)}
+          className="mb-3 text-[clamp(28px,6.6vw,46px)] leading-[1.18] font-bold tracking-[-0.03em] text-balance text-tx"
+        >
+          {/* Line 2 starts writing once line 1 is done. */}
+          <ScrambleText text={LINE_1} trigger="mount" delay={0.3} />
+          <br />
+          <ScrambleText
+            text="products people pay for"
+            trigger="mount"
+            delay={0.3 + writeDuration(LINE_1)}
+            className="text-accent"
           />
-        </div>
+        </motion.h1>
+
+        <motion.p
+          {...rise(0.28)}
+          className="mb-8 max-w-[52ch] text-[clamp(13px,1.5vw,14.5px)] leading-[1.8] text-muted"
+        >
+          I build alone, from schema to deploy. Two of my apps take live
+          payments today.
+        </motion.p>
+
+        <motion.div
+          {...rise(0.36)}
+          className="mb-9 flex flex-wrap justify-center gap-3"
+        >
+          <Button
+            title="Resume"
+            variant="primary"
+            href="/Fuzail-Ansari.pdf"
+            target="_blank"
+            icon={<FileIcon className="size-4" aria-hidden="true" />}
+            className="shadow-[0_4px_16px_-8px_color-mix(in_oklab,var(--color-accent)_40%,transparent)] transition-[translate,box-shadow,background-color,border-color] hover:shadow-[0_6px_20px_-8px_color-mix(in_oklab,var(--color-accent)_55%,transparent)]"
+          />
+          <Button title="View my work" variant="ghost" href="#work" />
+        </motion.div>
+
+        <motion.p {...rise(0.44)} className="mb-2 text-[13px] text-muted">
+          From <span className="text-tx">India</span>. For the{" "}
+          <span className="text-tx">world</span>.
+        </motion.p>
+        <motion.p {...rise(0.48)} className="text-[12.5px] text-dim">
+          Local time <LiveClock className="tabular-nums" />
+        </motion.p>
       </Container>
     </section>
   );

@@ -1,10 +1,6 @@
-import AuthCard from "@/components/ui/auth-card";
+import { redirect } from "next/navigation";
 
+// Only the site owner signs in, so there is no public sign-up.
 export default function SignUp() {
-  return (
-    <>
-      <AuthCard mode="sign-up" />
-      <div id="clerk-captcha" />
-    </>
-  );
+  redirect("/sign-in");
 }

@@ -1,41 +1,27 @@
-import React from "react";
+import { cn } from "@/lib/utils";
 
 type ProjectStatus = "live" | "in_progress" | "archived";
 type ProjectType = "client" | "personal";
 
 interface BadgeProps {
   status: ProjectStatus;
-  type: ProjectType;
+  type?: ProjectType;
 }
 
-const statusStyles = {
-  live: "bg-gr/10 text-green-400 border border-gr/20",
-  in_progress: "bg-yellow-400/10 text-yellow-400 border border-yellow-400/20",
-  archived: "bg-gray-400/10 text-gray-400 border border-gray-400/20",
+const STATUS = {
+  live: { label: "live", className: "bg-accent text-ink" },
+  in_progress: { label: "in progress", className: "border border-chip text-muted" },
+  archived: { label: "archived", className: "border border-chip text-dim" },
 };
 
-const typeStyles = {
-  client: "bg-blue-400/10 text-blue-400 border border-blue-400/20",
-  personal: "bg-v4/10 text-v4 border border-v4/20",
-};
+const pill = "rounded-full px-2.5 py-1 text-[10.5px] uppercase tracking-[0.06em] whitespace-nowrap";
 
+// Status pill, plus the client/personal pill when a type is passed.
 export default function Badge({ status, type }: BadgeProps) {
   return (
-    <div className="flex shrink-0 gap-2 h-5">
-      <span
-        className={`rounded-xs px-2 py-0.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.06em] ${
-          statusStyles[status]
-        }`}
-      >
-        {status.replace("_", " ")}
-      </span>
-      <span
-        className={`rounded-xs px-2 py-0.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.06em] ${
-          typeStyles[type]
-        }`}
-      >
-        {type}
-      </span>
-    </div>
+    <span className="flex shrink-0 flex-wrap gap-1.5">
+      <span className={cn(pill, STATUS[status].className)}>{STATUS[status].label}</span>
+      {type && <span className={cn(pill, "border border-chip text-muted")}>{type}</span>}
+    </span>
   );
 }

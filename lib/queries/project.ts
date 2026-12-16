@@ -8,8 +8,8 @@ export async function getProjects() {
       .select()
       .from(project)
       .orderBy(desc(project.featured), desc(project.createdAt));
-  } catch (error: any) {
-    console.error("getProjects error: ", error.message);
+  } catch (error) {
+    console.error("getProjects error: ", error);
     throw new Error("Failed to fetch projects");
   }
 }

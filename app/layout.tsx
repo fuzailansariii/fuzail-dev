@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import GlowBg from "@/components/layout/glow-bg";
 import Providers from "@/components/providers";
 import { THEME_COLORS, themeScript } from "@/lib/theme";
 import { Toaster } from "sonner";
@@ -35,7 +34,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col overflow-x-hidden">
         <Providers>
-          <GlowBg />
           <Toaster
             toastOptions={{
               classNames: {

@@ -1,7 +1,7 @@
 import { errorResponse, successResponse } from "@/lib/helper/api-response";
 import { requireAdmin } from "@/lib/helper/auth";
 import { validateRequest } from "@/lib/helper/validate";
-import { projectSchema } from "@/lib/validation/validation.projects";
+import { projectSchema, toProjectRow } from "@/lib/validation/validation.projects";
 import { db } from "@/src/db";
 import { project } from "@/src/db/schema";
 import { revalidatePath } from "next/cache";
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
 
     if (error || !data) return errorResponse("Invalid Data", 422);
 
-    const [created] = await db.insert(project).values(data).returning();
+    const [created] = await db.insert(project).values(toProjectRow(data)).returning();
     revalidatePath("/");
 
     return successResponse(created, 201);

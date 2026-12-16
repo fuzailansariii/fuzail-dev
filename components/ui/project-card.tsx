@@ -1,96 +1,69 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { motion } from "motion/react";
 import Badge from "./badge";
-import Tag from "./tags";
-import ArrowUp from "../icons/arrow-up";
 import ConfirmDialog from "./confirm-dialog";
 import { Project } from "@/src/db/schema";
 import { cn } from "@/lib/utils";
 
-interface ProjectProps {
+interface ProjectCardProps {
   project: Project;
+  // "large" for featured projects (shows type and metrics), "small" for the rest.
+  size: "large" | "small";
   index?: number;
-  total?: number;
   isAdmin?: boolean;
   onEdit?: () => void;
-  onDelete?: () => void;
+  onDelete?: () => Promise<void>;
 }
+
+const adminPill =
+  "glass rounded-full px-3 py-1.5 text-[11px] transition-colors hover:border-accent";
 
 const AdminActions = ({
   onEdit,
   onDeleteRequest,
 }: {
   onEdit?: () => void;
-  onDeleteRequest?: () => void;
+  onDeleteRequest: () => void;
 }) => (
-  // visible always on mobile (md:opacity-0), hover-reveal on desktop
-  <div className="absolute bottom-4 right-4 z-10 flex gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
-    <button
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onEdit?.();
-      }}
-      className="flex items-center gap-1.5 px-3 py-1.5 bg-s2 border border-b2 rounded font-mono text-[10px] uppercase tracking-widest text-t2 hover:border-v2 hover:text-tx transition-colors"
-    >
-      <Pencil size={11} />
-      <span className="hidden sm:inline">Edit</span>
+  // Always visible on phones, shown on hover or focus on desktop.
+  <div className="absolute right-4 bottom-4 z-10 flex gap-1.5 opacity-100 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+    <button type="button" onClick={onEdit} className={cn(adminPill, "text-muted hover:text-accent")}>
+      edit
     </button>
     <button
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onDeleteRequest?.();
-      }}
-      className="flex items-center gap-1.5 px-3 py-1.5 bg-s2 border border-b2 rounded font-mono text-[10px] uppercase tracking-widest text-red-400 hover:border-red-400 transition-colors"
+      type="button"
+      onClick={onDeleteRequest}
+      className={cn(adminPill, "text-red-400 hover:border-red-400")}
     >
-      <Trash2 size={11} />
-      <span className="hidden sm:inline">Delete</span>
+      delete
     </button>
   </div>
 );
 
-const ProjectLink = ({ href, label }: { href: string; label: string }) => (
-  <Link
-    target="_blank"
-    href={href}
-    className="group/link inline-flex items-center gap-2 font-mono-ui text-[11px] uppercase tracking-[0.06em] text-t2 transition-colors duration-300 hover:text-v3"
-  >
-    <span>{label}</span>
-    <span className="transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5">
-      <ArrowUp className="size-3" />
-    </span>
-  </Link>
-);
-
-// hide links that don't exist instead of pointing them at "#"
-const ProjectLinks = ({
-  liveUrl,
-  githubUrl,
-}: {
-  liveUrl: string | null;
-  githubUrl: string | null;
-}) => {
+const ProjectLinks = ({ liveUrl, githubUrl }: Pick<Project, "liveUrl" | "githubUrl">) => {
   if (!liveUrl && !githubUrl) return null;
   return (
-    <div className="flex items-center gap-5">
-      {liveUrl && <ProjectLink href={liveUrl} label="Live" />}
-      {githubUrl && <ProjectLink href={githubUrl} label="Github" />}
-    </div>
+    <p className="flex gap-4 text-[12.5px]">
+      {liveUrl && (
+        <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="text-tx transition-colors hover:text-accent">
+          live ↗
+        </a>
+      )}
+      {githubUrl && (
+        <a href={githubUrl} target="_blank" rel="noopener noreferrer" className="text-muted transition-colors hover:text-accent">
+          source ↗
+        </a>
+      )}
+    </p>
   );
 };
 
-export const FeaturedProjectCard = ({
-  project,
-  isAdmin,
-  onEdit,
-  onDelete,
-}: ProjectProps) => {
+export function ProjectCard({ project, size, index = 0, isAdmin, onEdit, onDelete }: ProjectCardProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const large = size === "large";
 
   const handleConfirmDelete = async () => {
     setDeleting(true);
@@ -100,142 +73,63 @@ export const FeaturedProjectCard = ({
   };
 
   return (
-    <div className="group relative block overflow-hidden border-b border-b1 bg-s1 transition-colors hover:bg-s2">
-      {isAdmin && (
-        <AdminActions
-          onEdit={onEdit}
-          onDeleteRequest={() => setConfirmOpen(true)}
-        />
-      )}
-
-      <div className="block p-5 md:p-9">
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-v1/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-
-        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div>
-            <p className="mb-2 font-mono-ui text-[10px] tracking-widest text-t4">
-              Featured
-            </p>
-            <p className="text-[11px] text-v3/60 tracking-wider font-mono-ui">
-              {project.subHeading}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Badge status={project.status} type={project.type} />
-          </div>
-        </div>
-
-        <h2 className="mb-6 font-heading text-[clamp(1.75rem,6vw,3rem)] leading-[1.05] text-balance wrap-break-word font-black tracking-tighter text-tx transition-colors duration-300 group-hover:text-v3">
-          {project.title}
-        </h2>
-
-        <p className="mb-8 max-w-2xl font-mono-ui text-[13px] leading-[1.9] text-t2">
-          {project.description}
-        </p>
-
-        <div className="mb-8 flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => (
-            <Tag key={tag} tag={tag} />
-          ))}
-        </div>
-
-        <ProjectLinks liveUrl={project.liveUrl} githubUrl={project.githubUrl} />
-      </div>
-
-      {confirmOpen && (
-        <ConfirmDialog
-          title="Delete Project?"
-          description={`"${project.title}" will be permanently deleted. This cannot be undone.`}
-          confirmLabel="Delete"
-          onConfirm={handleConfirmDelete}
-          onCancel={() => setConfirmOpen(false)}
-          loading={deleting}
-        />
-      )}
-    </div>
-  );
-};
-
-export const ProjectCard = ({
-  project,
-  index = 0,
-  total = 1,
-  isAdmin,
-  onEdit,
-  onDelete,
-}: ProjectProps) => {
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-
-  const handleConfirmDelete = async () => {
-    setDeleting(true);
-    await onDelete?.();
-    setDeleting(false);
-    setConfirmOpen(false);
-  };
-
-  const isLast = index === total - 1;
-  const spansRow = isLast && total % 2 === 1; // odd one out fills the row
-  const inLastMdRow = index >= total - (total % 2 === 0 ? 2 : 1);
-
-  return (
-    <div
+    <motion.article
+      initial={{ y: 16 }}
+      whileInView={{ y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -40px 0px" }}
+      transition={{ duration: 0.6, delay: (index % 3) * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
       className={cn(
-        "group relative bg-s1 transition-colors hover:bg-s2 border-b1",
-        !isLast && "border-b",
-        inLastMdRow && "md:border-b-0",
-        index % 2 === 0 && !spansRow && "md:border-r",
-        spansRow && "md:col-span-2",
+        "glass group relative min-w-0 grow rounded-[18px] transition-[translate,border-color] duration-200 hover:-translate-y-[3px] hover:border-accent",
+        large ? "basis-[420px] p-[clamp(20px,3vw,26px)]" : "basis-[280px] p-6",
+        isAdmin && "pb-16",
       )}
     >
-      {isAdmin && (
-        <AdminActions
-          onEdit={onEdit}
-          onDeleteRequest={() => setConfirmOpen(true)}
-        />
+      {project.subHeading && (
+        <p className="mb-2 text-[10.5px] tracking-[0.04em] text-dim">{project.subHeading}</p>
       )}
 
-      <div className="block p-5 md:p-9">
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-v1/10 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-
-        <div className="mb-4 flex flex-col-reverse gap-2.5 xl:flex-row xl:items-start xl:justify-between xl:gap-3">
-          <div className="min-w-0 font-mono-ui text-[10px] tracking-widest text-t4">
-            {project.subHeading && (
-              <p className="text-[10px] text-v3/60 tracking-wider font-mono-ui">
-                {project.subHeading}
-              </p>
-            )}
-          </div>
-          <Badge status={project.status} type={project.type} />
-        </div>
-
-        <h2 className="mb-2.5 font-heading text-[1.25rem] leading-tight text-balance tracking-tighter font-black text-tx transition-colors group-hover:text-v3">
+      <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
+        <h3 className={cn("font-bold text-tx", large ? "text-[18px]" : "text-[15px]")}>
           {project.title}
-        </h2>
-
-        <p className="mb-5 font-mono-ui text-[12px] leading-[1.85] text-t2">
-          {project.description}
-        </p>
-
-        <div className="mb-5 flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => (
-            <Tag tag={tag} key={tag} />
-          ))}
-        </div>
-
-        <ProjectLinks liveUrl={project.liveUrl} githubUrl={project.githubUrl} />
+        </h3>
+        <Badge status={project.status} type={large ? project.type : undefined} />
       </div>
+
+      <p className={cn("mb-4 leading-[1.8] text-muted", large ? "text-[13px]" : "text-[12.5px]")}>
+        {project.description}
+      </p>
+
+      {large && project.metrics.length > 0 && (
+        <dl className="mb-4 flex flex-wrap gap-x-7 gap-y-3.5">
+          {project.metrics.map(({ label, value }) => (
+            <div key={label}>
+              <dt className="mb-1 text-[10.5px] text-dim">{label}</dt>
+              <dd className="text-[18px] font-bold text-tx">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {project.tags.length > 0 && (
+        <p className="mb-4 text-[11.5px] leading-[1.9] wrap-break-word text-dim">
+          {project.tags.map((tag) => tag.toLowerCase()).join(" · ")}
+        </p>
+      )}
+
+      <ProjectLinks liveUrl={project.liveUrl} githubUrl={project.githubUrl} />
+
+      {isAdmin && <AdminActions onEdit={onEdit} onDeleteRequest={() => setConfirmOpen(true)} />}
 
       {confirmOpen && (
         <ConfirmDialog
-          title="Delete Project?"
-          description={`"${project.title}" will be permanently deleted. This cannot be undone.`}
+          title="Delete project?"
+          description={`"${project.title}" will be deleted. This cannot be undone.`}
           confirmLabel="Delete"
           onConfirm={handleConfirmDelete}
           onCancel={() => setConfirmOpen(false)}
           loading={deleting}
         />
       )}
-    </div>
+    </motion.article>
   );
-};
+}

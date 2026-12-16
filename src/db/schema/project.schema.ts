@@ -1,10 +1,6 @@
-import {
-  pgTable,
-  text,
-  boolean,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, jsonb, timestamp, uuid } from "drizzle-orm/pg-core";
+
+export type ProjectMetric = { label: string; value: string };
 
 export const project = pgTable("project", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -20,6 +16,7 @@ export const project = pgTable("project", {
   githubUrl: text("github_url"),
   liveUrl: text("live_url"),
   featured: boolean("featured").notNull().default(false),
+  metrics: jsonb("metrics").$type<ProjectMetric[]>().notNull().default([]),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

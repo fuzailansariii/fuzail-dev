@@ -13,7 +13,7 @@
   --t3: #71717a;
   --t4: #52525b;
 
-  --accent: #f6c5d7;
+  --accent: #d4d4d8;
   --ink: #0a0a0b;
   --muted: #9a9aa2;
   --dim: #83838b;
@@ -21,9 +21,6 @@
   --chip: rgba(255, 255, 255, 0.12);
   --glass: rgba(255, 255, 255, 0.05);
   --gedge: rgba(255, 255, 255, 0.11);
-  --glow1: rgba(246, 197, 215, 0.17);
-  --glow2: rgba(124, 92, 255, 0.15);
-  --glow3: rgba(246, 197, 215, 0.1);
 }
 
 :root[data-theme="light"] {
@@ -38,7 +35,7 @@
   --t3: #5a5a62;
   --t4: #6b6b73;
 
-  --accent: #c2366b;
+  --accent: #3f3f46;
   --ink: #ffffff;
   --muted: #5a5a62;
   --dim: #6b6b73;
@@ -46,9 +43,6 @@
   --chip: rgba(17, 17, 20, 0.12);
   --glass: rgba(255, 255, 255, 0.58);
   --gedge: rgba(17, 17, 20, 0.08);
-  --glow1: rgba(194, 54, 107, 0.11);
-  --glow2: rgba(124, 92, 255, 0.09);
-  --glow3: rgba(194, 54, 107, 0.07);
 }
 
 @theme inline {
@@ -76,7 +70,7 @@
   /* Status */
   --color-gr: #22c55e;
 
-  /* v2 Mono Pink */
+  /* v2 Mono: greys only, no brand colour */
   --color-accent: var(--accent);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -107,8 +101,6 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scrollbar-width: thin;
-    scrollbar-color: var(--accent) var(--bg);
   }
 
   body {
@@ -135,15 +127,31 @@
     mix-blend-mode: normal;
   }
 
+  /* Scrollbar: thin grey pill on a clear track, brighter on hover. */
   ::-webkit-scrollbar {
-    width: 4px;
+    width: 10px;
+    height: 10px;
   }
-  ::-webkit-scrollbar-track {
-    background: var(--bg);
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--accent);
-    border-radius: 2px;
+    background: color-mix(in oklab, var(--tx) 18%, transparent);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--tx) 35%, transparent);
+  }
+
+  /* Firefox only: Chrome drops the rules above when these are set. */
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklab, var(--tx) 22%, transparent) transparent;
+    }
   }
 }
 

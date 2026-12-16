@@ -1,9 +1,14 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { MouseEventHandler } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
+
+// Main action: glass tint with a brighter border. No backdrop blur: inside the blurred navbar it draws a dark edge.
+export const mainGlass =
+  "border border-accent/40 bg-accent/10 text-tx hover:border-accent/70 hover:bg-accent/15";
 
 interface ButtonProps {
   title: string;
+  icon?: ReactNode;
   variant?: "primary" | "ghost";
   href?: string;
   type?: "button" | "submit" | "reset";
@@ -16,6 +21,7 @@ interface ButtonProps {
 export default function Button({
   className,
   title,
+  icon,
   variant = "primary",
   href,
   type = "button",
@@ -27,7 +33,7 @@ export default function Button({
     "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[13px] font-medium transition-[translate,background-color,border-color,color] duration-200 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50";
 
   const variants = {
-    primary: "bg-accent text-ink",
+    primary: mainGlass,
     ghost: "glass text-tx hover:border-accent hover:text-accent",
   };
 
@@ -41,6 +47,7 @@ export default function Button({
         rel={target === "_blank" ? "noopener noreferrer" : undefined}
         className={classes}
       >
+        {icon}
         {title}
       </Link>
     );
@@ -53,6 +60,7 @@ export default function Button({
       className={classes}
       onClick={onClick}
     >
+      {icon}
       {title}
     </button>
   );

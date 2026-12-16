@@ -15,6 +15,8 @@ export const contactSchema = z.object({
     .trim()
     .min(20, "Message too short")
     .max(2000, "Message too long"),
+  // Hidden field. People leave it empty, spam bots fill it in.
+  company: z.string().optional(),
 });
 
 export type ContactFormData = z.infer<typeof contactSchema>;

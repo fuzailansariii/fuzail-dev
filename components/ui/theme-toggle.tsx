@@ -53,10 +53,9 @@ export default function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={`Switch to ${next} theme`}
-      title={`${next} mode`}
+      aria-label={`Switch to ${next} mode`}
       className={cn(
-        "relative inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-soft hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "group relative inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-soft hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         className,
       )}
     >
@@ -84,6 +83,13 @@ export default function ThemeToggle({ className }: { className?: string }) {
       >
         <MoonIcon className="size-[18px]" aria-hidden="true" />
       </motion.span>
+      {/* Same tooltip as the other navbar icons. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 rounded-[7px] border border-gedge bg-s1 px-2 py-1 text-[10.5px] tracking-[0.04em] whitespace-nowrap text-tx opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+      >
+        {next === "light" ? "Light mode" : "Dark mode"}
+      </span>
     </button>
   );
 }
