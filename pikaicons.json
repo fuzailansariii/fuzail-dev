@@ -40,6 +40,10 @@
       "name": "sun",
       "variant": "stroke"
     },
+    "upload-up": {
+      "name": "upload-up",
+      "variant": "stroke"
+    },
     "x-com": {
       "name": "x-com",
       "variant": "stroke"

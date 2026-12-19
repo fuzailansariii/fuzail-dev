@@ -15,6 +15,13 @@
       "when": 1796916259705,
       "tag": "0001_spooky_molecule_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797658249172,
+      "tag": "0002_heavy_metal_master",
+      "breakpoints": true
     }
   ]
 }

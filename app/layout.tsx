@@ -26,7 +26,7 @@ export default function RootLayout({
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${jetbrains.variable} h-full antialiased overflow-x-hidden`}
+      className={`${jetbrains.variable} h-full antialiased overflow-x-hidden [scrollbar-gutter:stable]`}
     >
       <head>
         <meta name="theme-color" content={THEME_COLORS.dark} />

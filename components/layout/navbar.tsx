@@ -15,11 +15,14 @@ import {
   LogOutRightIcon,
   MultipleCrossCancelIcon,
   PlusIcon,
+  UploadUpIcon,
 } from "@/components/icons";
+import { useResumeUpload } from "@/hooks/useResumeUpload";
 import { useActiveSection, type SectionId } from "@/hooks/useActiveSection";
 import { cn } from "@/lib/utils";
 import Model from "../ui/model";
 import ThemeToggle from "../ui/theme-toggle";
+import Spinner from "../ui/spinner";
 import { mainGlass } from "../ui/button";
 
 const NAV_LINKS: SectionId[] = ["about", "stack", "work"];
@@ -53,19 +56,22 @@ const rowVariants = {
 function IconButton({
   label,
   onClick,
+  disabled,
   children,
 }: {
   label: string;
   onClick: () => void;
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-label={label}
       className={cn(
-        "group relative inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-soft hover:text-accent",
+        "group relative inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-soft hover:text-accent disabled:pointer-events-none disabled:text-accent",
         focusRing,
       )}
     >
@@ -89,6 +95,7 @@ export default function Navbar() {
   const { user, isLoaded } = useUser();
   const { signOut } = useClerk();
   const isAdmin = isLoaded && user?.publicMetadata.role === "admin";
+  const resumeUpload = useResumeUpload();
 
   const active = useActiveSection();
 
@@ -169,6 +176,17 @@ export default function Navbar() {
                 <div className="hidden items-center gap-1 sm:flex">
                   <IconButton label="Add project" onClick={() => setProjectModal(true)}>
                     <PlusIcon className="size-[18px]" aria-hidden="true" />
+                  </IconButton>
+                  <IconButton
+                    label={resumeUpload.uploading ? "Uploading..." : "Update resume"}
+                    onClick={resumeUpload.pick}
+                    disabled={resumeUpload.uploading}
+                  >
+                    {resumeUpload.uploading ? (
+                      <Spinner className="size-4" />
+                    ) : (
+                      <UploadUpIcon className="size-[18px]" aria-hidden="true" />
+                    )}
                   </IconButton>
                   <IconButton label="Sign out" onClick={() => signOut()}>
                     <LogOutRightIcon className="size-[18px]" aria-hidden="true" />
@@ -281,6 +299,22 @@ export default function Navbar() {
                     </button>
                     <button
                       type="button"
+                      disabled={resumeUpload.uploading}
+                      onClick={() => {
+                        closeMenu();
+                        resumeUpload.pick();
+                      }}
+                      className={cn(menuRow, "text-muted disabled:opacity-50")}
+                    >
+                      {resumeUpload.uploading ? (
+                        <Spinner className="size-3.5" />
+                      ) : (
+                        <UploadUpIcon className="size-4" aria-hidden="true" />
+                      )}
+                      {resumeUpload.uploading ? "uploading..." : "update resume"}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => {
                         closeMenu();
                         signOut();
@@ -296,6 +330,7 @@ export default function Navbar() {
             )}
           </AnimatePresence>
         </div>
+        {isAdmin && <input {...resumeUpload.inputProps} />}
       </motion.header>
 
       {projectModal && (

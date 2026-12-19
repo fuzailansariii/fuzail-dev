@@ -3,15 +3,8 @@ import { motion } from "motion/react";
 import { User } from "lucide-react";
 import Container from "../ui/container";
 import SectionHeading from "../ui/section-heading";
-
-const FACTS = [
-  { label: "location", value: "India" },
-  { label: "experience", value: "2+ years" },
-  { label: "focus", value: "Full-stack, backend" },
-  { label: "learning", value: "DevOps, AWS" },
-  { label: "open to", value: "Freelance, full-time" },
-  { label: "remote", value: "Yes" },
-];
+import Neofetch from "../ui/neofetch";
+import { ABOUT_FACTS } from "@/lib/about";
 
 // Slides up when scrolled into view. No opacity, so text is readable before JS runs.
 const rise = (delay = 0) => ({
@@ -39,7 +32,7 @@ export default function About() {
 
         <motion.div
           {...rise(0.08)}
-          className="mx-auto mb-10 max-w-[68ch] space-y-4 text-center text-[13.5px] leading-[1.9] text-muted"
+          className="mb-10 space-y-4 text-[13.5px] leading-[1.9] text-muted"
         >
           <p>
             I&apos;m <span className="font-bold text-tx">Fuzail</span>, a full-stack developer
@@ -57,18 +50,9 @@ export default function About() {
           </p>
         </motion.div>
 
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {FACTS.map(({ label, value }, i) => (
-            <motion.div
-              key={label}
-              {...rise(0.12 + i * 0.05)}
-              className="glass rounded-2xl px-5 py-4 transition-[translate,border-color] duration-200 hover:-translate-y-[3px] hover:border-accent"
-            >
-              <dt className="mb-1.5 text-[10.5px] text-dim">{label}</dt>
-              <dd className="text-[14px] font-bold text-tx">{value}</dd>
-            </motion.div>
-          ))}
-        </dl>
+        <motion.div {...rise(0.12)}>
+          <Neofetch title="fuzail@portfolio" facts={ABOUT_FACTS} />
+        </motion.div>
       </Container>
     </section>
   );

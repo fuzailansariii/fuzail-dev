@@ -111,7 +111,7 @@ export default function Hero() {
           <Button
             title="Resume"
             variant="primary"
-            href="/Fuzail-Ansari.pdf"
+            href="/resume"
             target="_blank"
             icon={<FileIcon className="size-4" aria-hidden="true" />}
             className="shadow-[0_4px_16px_-8px_color-mix(in_oklab,var(--color-accent)_40%,transparent)] transition-[translate,box-shadow,background-color,border-color] hover:shadow-[0_6px_20px_-8px_color-mix(in_oklab,var(--color-accent)_55%,transparent)]"

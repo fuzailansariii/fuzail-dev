@@ -38,7 +38,7 @@ const LINKS = [
     href: "https://www.linkedin.com/in/mohdfuzailansari",
     icon: LinkedinIcon,
   },
-  { label: "Resume", href: "/Fuzail-Ansari.pdf", icon: FileIcon },
+  { label: "Resume", href: "/resume", icon: FileIcon },
 ];
 
 // Slides up when scrolled into view. No opacity, so text is readable before JS runs.
@@ -112,6 +112,13 @@ export default function Contact() {
             title="me"
             className="mb-4"
           />
+          {/* The call to action, moved here from the footer. */}
+          <p className="mb-2 flex items-center justify-center gap-2 text-[11px] text-dim">
+            <span className="size-1.5 rounded-full bg-gr" /> available for work
+          </p>
+          <h3 className="mb-3 text-[clamp(18px,3vw,22px)] font-bold text-tx">
+            Have an idea? Let&apos;s build it.
+          </h3>
           <p className="mx-auto mb-7 max-w-[52ch] text-[14px] leading-[1.8] text-muted">
             Tell me what you are building and where it is stuck. Open to
             freelance, full-time and side projects. I usually reply within a

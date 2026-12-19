@@ -39,6 +39,16 @@ export default function Button({
 
   const classes = cn(base, variants[variant], className);
 
+  // New tab (files like /resume): plain link, so Next does not prefetch it.
+  if (href && target === "_blank") {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+        {icon}
+        {title}
+      </a>
+    );
+  }
+
   if (href) {
     return (
       <Link
