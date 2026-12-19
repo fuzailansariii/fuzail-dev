@@ -1,21 +1,14 @@
 import type { Metadata } from "next";
-import { Space_Mono, Syne } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import AuroraBg from "@/components/layout/aurora-bg";
-import Cursor from "@/components/layout/cursor";
 import Providers from "@/components/providers";
+import { THEME_COLORS, themeScript } from "@/lib/theme";
 import { Toaster } from "sonner";
 
-const syne = Syne({
+const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-syne",
-  weight: ["700", "800"],
-});
-
-const mono = Space_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "700"],
+  variable: "--font-jetbrains",
+  weight: ["400", "500", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -31,13 +24,25 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${mono.variable} h-full antialiased overflow-x-hidden`}
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${jetbrains.variable} h-full antialiased overflow-x-hidden [scrollbar-gutter:stable]`}
     >
+      <head>
+        <meta name="theme-color" content={THEME_COLORS.dark} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col overflow-x-hidden">
         <Providers>
-          <AuroraBg />
-          <Cursor />
-          <Toaster />
+          <Toaster
+            toastOptions={{
+              classNames: {
+                toast:
+                  "bg-s1! text-tx! border-gedge! rounded-[14px]! font-jb! text-[12.5px]!",
+                description: "text-t2!",
+              },
+            }}
+          />
           {children}
         </Providers>
       </body>

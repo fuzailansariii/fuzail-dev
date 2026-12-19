@@ -1,9 +1,14 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { MouseEventHandler } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
+
+// Main action: glass tint with a brighter border. No backdrop blur: inside the blurred navbar it draws a dark edge.
+export const mainGlass =
+  "border border-accent/40 bg-accent/10 text-tx hover:border-accent/70 hover:bg-accent/15";
 
 interface ButtonProps {
   title: string;
+  icon?: ReactNode;
   variant?: "primary" | "ghost";
   href?: string;
   type?: "button" | "submit" | "reset";
@@ -16,6 +21,7 @@ interface ButtonProps {
 export default function Button({
   className,
   title,
+  icon,
   variant = "primary",
   href,
   type = "button",
@@ -24,15 +30,24 @@ export default function Button({
   onClick,
 }: ButtonProps) {
   const base =
-    "rounded px-7 py-3 font-mono-ui text-[10px] uppercase tracking-[0.12em] transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0";
+    "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[13px] font-medium transition-[translate,background-color,border-color,color] duration-200 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50";
 
   const variants = {
-    primary:
-      "bg-v1 text-white hover:bg-[#6d28d9] hover:shadow-[0_10px_32px_rgba(124,58,237,0.45)]",
-    ghost: "border border-b2 text-t2 hover:border-v2 hover:text-tx",
+    primary: mainGlass,
+    ghost: "glass text-tx hover:border-accent hover:text-accent",
   };
 
   const classes = cn(base, variants[variant], className);
+
+  // New tab (files like /resume): plain link, so Next does not prefetch it.
+  if (href && target === "_blank") {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+        {icon}
+        {title}
+      </a>
+    );
+  }
 
   if (href) {
     return (
@@ -42,6 +57,7 @@ export default function Button({
         rel={target === "_blank" ? "noopener noreferrer" : undefined}
         className={classes}
       >
+        {icon}
         {title}
       </Link>
     );
@@ -54,6 +70,7 @@ export default function Button({
       className={classes}
       onClick={onClick}
     >
+      {icon}
       {title}
     </button>
   );

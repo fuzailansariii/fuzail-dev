@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# redesign planning and session handoff (local only)
+/REDESIGN_PLAN.md
+/progress.json
+/HANDOFF.md
+/.plan-archive/

@@ -6,17 +6,10 @@ interface ContainerProps {
   className?: string;
 }
 
-export default function Container({
-  children,
-  className = "",
-}: ContainerProps) {
+// Same width for every section: up to 768px, full width on phones.
+export default function Container({ children, className = "" }: ContainerProps) {
   return (
-    <div
-      className={cn(
-        "mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-10",
-        className,
-      )}
-    >
+    <div className={cn("mx-auto w-full max-w-3xl px-7 sm:px-12", className)}>
       {children}
     </div>
   );

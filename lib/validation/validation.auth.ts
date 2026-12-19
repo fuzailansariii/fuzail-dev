@@ -8,7 +8,7 @@ export const authSchema = z.object({
 
 // OTP
 export const otpSchema = z.object({
-  code: z.string().length(6, "Enter the 6-digit code"),
+  code: z.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
 });
 
 export type AuthData = z.infer<typeof authSchema>;

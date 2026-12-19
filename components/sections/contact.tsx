@@ -1,162 +1,277 @@
 "use client";
 
-import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { useForm } from "react-hook-form";
-import FormInput from "../ui/input";
-import SectionLabel from "../ui/section-label";
-import Container from "../ui/container";
-import Link from "next/link";
+import { mainGlass } from "../ui/button";
+import { zodResolver } from "@hookform/resolvers/zod";
+import axios from "axios";
+import { toast } from "sonner";
+import { Check, Copy, Mail } from "lucide-react";
+import {
+  contactSchema,
+  type ContactFormData,
+} from "@/lib/validation/validation.contact";
+import { cn } from "@/lib/utils";
+import {
+  FileIcon,
+  GithubIcon,
+  LinkedinIcon,
+  XComIcon,
+} from "@/components/icons";
 import Button from "../ui/button";
+import Container from "../ui/container";
+import FormInput from "../ui/input";
+import SectionHeading from "../ui/section-heading";
 
-type ContactFormData = {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-};
+const EMAIL = "fuzailansarisecret@gmail.com";
+
+const LINKS = [
+  {
+    label: "GitHub",
+    href: "https://github.com/fuzailansariii",
+    icon: GithubIcon,
+  },
+  { label: "X", href: "https://x.com/fuzail_ansarii", icon: XComIcon },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/mohdfuzailansari",
+    icon: LinkedinIcon,
+  },
+  { label: "Resume", href: "/resume", icon: FileIcon },
+];
+
+// Slides up when scrolled into view. No opacity, so text is readable before JS runs.
+const rise = (delay = 0) => ({
+  initial: { y: 16 },
+  whileInView: { y: 0 },
+  viewport: { once: true, margin: "0px 0px -40px 0px" },
+  transition: { duration: 0.6, delay, ease: [0.25, 0.46, 0.45, 0.94] as const },
+});
 
 export default function Contact() {
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting, isSubmitSuccessful },
-  } = useForm<ContactFormData>();
+    formState: { errors, isSubmitting },
+  } = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      subject: "",
+      message: "",
+      company: "",
+    },
+  });
 
   const onSubmit = async (data: ContactFormData) => {
     try {
-      // TODO: replace with your API route
-      console.log("Contact Form Data", data);
+      await axios.post("/api/contact", data);
+      toast.success("Message sent. I will get back to you soon.");
       reset();
-    } catch (err) {
-      console.error("Failed to send message:", err);
+    } catch (error) {
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.error
+        : undefined;
+      toast.error(message ?? "Could not send your message. Please try again.");
+    }
+  };
+
+  // copied: checkmark + "copied" tooltip, together for 2s.
+  // pinned: keeps the tooltip open after a click until the pointer leaves.
+  const [copied, setCopied] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      clearTimeout(timer.current);
+      setCopied(true);
+      setPinned(true);
+      timer.current = setTimeout(() => {
+        setCopied(false);
+        setPinned(false);
+      }, 2000);
+    } catch {
+      toast.error("Could not copy. Select the email and copy it.");
     }
   };
 
   return (
-    <section id="contact" className="relative py-28 lg:py-36">
-      {/* Glow */}
-      <div className="pointer-events-none absolute bottom-0 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#7c3aed,transparent)] opacity-[0.07] blur-[120px]" />
-
+    <section id="contact" className="relative py-[clamp(56px,8vw,80px)]">
       <Container>
-        {/* Section label */}
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-2 lg:gap-20">
-          <motion.div
-            initial={{ y: 24, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            <SectionLabel count="04" label="Contact" />
+        <motion.div {...rise()} className="text-center">
+          <SectionHeading
+            icon={<Mail size={17} strokeWidth={1.8} aria-hidden="true" />}
+            accent="Contact"
+            title="me"
+            className="mb-4"
+          />
+          {/* The call to action, moved here from the footer. */}
+          <p className="mb-2 flex items-center justify-center gap-2 text-[11px] text-dim">
+            <span className="size-1.5 rounded-full bg-gr" /> available for work
+          </p>
+          <h3 className="mb-3 text-[clamp(18px,3vw,22px)] font-bold text-tx">
+            Have an idea? Let&apos;s build it.
+          </h3>
+          <p className="mx-auto mb-7 max-w-[52ch] text-[14px] leading-[1.8] text-muted">
+            Tell me what you are building and where it is stuck. Open to
+            freelance, full-time and side projects. I usually reply within a
+            day.
+          </p>
 
-            {/* Heading */}
-            <h2 className="font-heading font-extrabold text-[clamp(2rem,5vw,4.5rem)] text-tx tracking-[-0.035em] leading-[1.1]">
-              Let&apos;s build something great.
-            </h2>
-
-            {/* Paragraph */}
-            <motion.p
-              initial={{ y: 16, opacity: 0 }}
-              whileInView={{ y: 0, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="font-mono text-[13px] leading-[1.9] text-t2 mt-4"
-            >
-              I&apos;m currently open to new opportunities — freelance,
-              full-time, or interesting side projects. If you have something in
-              mind, I&apos;d love to hear about it.
-            </motion.p>
-
-            {/* Email link */}
-            <motion.h2
-              initial={{ y: 16, opacity: 0 }}
-              whileInView={{ y: 0, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="font-mono font-bold text-[clamp(1rem,2.5vw,1.5rem)] text-tx border-b border-b2 pb-0.5 inline-block my-4 hover:text-v3 hover:border-v1 transition-all"
-            >
-              <Link href="mailto:fuzailansarisecret@gmail.com">
-                fuzailansarisecret@gmail.com
-              </Link>
-            </motion.h2>
-          </motion.div>
-
-          {/* Form */}
-          <motion.div
-            initial={{ y: 24, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            className="bg-s1 border border-b1 rounded-xl p-8 text-left"
-          >
-            <form onSubmit={handleSubmit(onSubmit)} noValidate>
-              {/* Name + Email row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <FormInput
-                  label="Name"
-                  placeholder="Fuzail Ansari"
-                  error={errors.name?.message}
-                  {...register("name", { required: "Name is required" })}
-                />
-                <FormInput
-                  label="Email"
-                  type="email"
-                  placeholder="your@email.in"
-                  error={errors.email?.message}
-                  {...register("email", {
-                    required: "Email is required",
-                    pattern: {
-                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                      message: "Enter a valid email",
-                    },
-                  })}
-                />
-              </div>
-
-              {/* Subject */}
-              <div className="mb-4">
-                <FormInput
-                  label="Subject"
-                  placeholder="Project inquiry / Full-time role / Just saying hi"
-                  error={errors.subject?.message}
-                  {...register("subject", { required: "Subject is required" })}
-                />
-              </div>
-
-              {/* Message */}
-              <div className="mb-6">
-                <FormInput
-                  label="Message"
-                  placeholder="Tell me what you're building..."
-                  error={errors.message?.message}
-                  textarea
-                  {...register("message", {
-                    required: "Message is required",
-                    minLength: {
-                      value: 20,
-                      message: "Message must be at least 20 characters",
-                    },
-                  })}
-                />
-              </div>
-
-              {/* Success message */}
-              {isSubmitSuccessful && (
-                <p className="mb-4 font-mono text-[11px] text-gr tracking-[0.06em]">
-                  ✓ Message sent! I&apos;ll get back to you soon.
-                </p>
+          {/* Email box: the address opens the mail app, the icon copies it. */}
+          <div className="relative mb-6 inline-flex max-w-full">
+            <div
+              className={cn(
+                "inline-flex max-w-full items-center rounded-full transition-[translate,background-color,border-color] duration-200 hover:-translate-y-0.5",
+                mainGlass,
               )}
+            >
+              <a
+                href={`mailto:${EMAIL}`}
+                className="min-w-0 py-3.5 pr-2 pl-6 text-[clamp(11.5px,2.6vw,13px)] font-medium break-all underline-offset-4 hover:underline"
+              >
+                {EMAIL}
+              </a>
+              <span
+                className="group/copy relative mr-1.5 inline-flex shrink-0"
+                onPointerLeave={() => setPinned(false)}
+                onBlur={() => setPinned(false)}
+              >
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  aria-label={copied ? "Email copied" : "Copy email"}
+                  className="inline-flex size-9 items-center justify-center rounded-full transition-colors hover:bg-soft"
+                >
+                  {/* Copy icon and checkmark swap with a soft fade and grow. */}
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={copied ? "check" : "copy"}
+                      className="inline-flex"
+                      initial={{ scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.6, opacity: 0 }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
+                    >
+                      {copied ? (
+                        <Check size={15} strokeWidth={2.2} aria-hidden="true" />
+                      ) : (
+                        <Copy size={15} strokeWidth={1.8} aria-hidden="true" />
+                      )}
+                    </motion.span>
+                  </AnimatePresence>
+                </button>
+                {/* Tooltip changes with the icon: "copy", then "copied" while the checkmark shows. */}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 rounded-[7px] border border-gedge bg-s1 px-2 py-1 text-[10.5px] tracking-[0.04em] whitespace-nowrap opacity-0 transition-opacity duration-150 group-hover/copy:opacity-100 group-has-focus-visible/copy:opacity-100",
+                    copied ? "text-accent" : "text-tx",
+                    pinned && "opacity-100",
+                  )}
+                >
+                  {copied ? "Copied" : "Copy"}
+                </span>
+              </span>
+            </div>
 
-              {/* Submit button */}
-              <Button
-                title={isSubmitting ? "Sending..." : "Send Message"}
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-3.5"
-              />
-            </form>
-          </motion.div>
-        </div>
+            {/* Screen readers hear "Email copied". */}
+            <span aria-live="polite" className="sr-only">
+              {copied ? "Email copied" : ""}
+            </span>
+          </div>
+
+          <ul className="mb-12 flex flex-wrap justify-center gap-2.5">
+            {LINKS.map(({ label, href, icon: Icon }) => (
+              <li key={label} className="group/link relative">
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="glass inline-flex size-12 items-center justify-center rounded-full text-muted transition-[color,border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-accent hover:text-accent"
+                >
+                  <Icon className="size-[22px]" aria-hidden="true" />
+                </a>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 rounded-[7px] border border-gedge bg-s1 px-2 py-1 text-[10.5px] tracking-[0.04em] whitespace-nowrap text-tx opacity-0 transition-opacity duration-150 group-hover/link:opacity-100 group-has-focus-visible/link:opacity-100"
+                >
+                  {label.toLowerCase()}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+
+        <motion.form
+          {...rise(0.1)}
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          aria-label="Contact form"
+          className="glass mx-auto flex max-w-[560px] flex-col gap-4 rounded-[18px] p-[clamp(20px,4vw,28px)] text-left"
+        >
+          <p className="text-center text-[12px] text-dim">
+            or send a message here
+          </p>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormInput
+              label="Name"
+              autoComplete="name"
+              placeholder="Your name"
+              error={errors.name?.message}
+              {...register("name")}
+            />
+            <FormInput
+              label="Email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@email.com"
+              error={errors.email?.message}
+              {...register("email")}
+            />
+          </div>
+
+          <FormInput
+            label="Subject"
+            placeholder="Project inquiry, full-time role, or just hi"
+            error={errors.subject?.message}
+            {...register("subject")}
+          />
+
+          <FormInput
+            label="Message"
+            textarea
+            placeholder="Tell me what you are building..."
+            error={errors.message?.message}
+            {...register("message")}
+          />
+
+          {/* Honeypot: hidden from people, bots fill it in. */}
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="absolute -left-[9999px] size-px opacity-0"
+            {...register("company")}
+          />
+
+          <Button
+            title={isSubmitting ? "Sending..." : "Send message"}
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full"
+          />
+        </motion.form>
       </Container>
     </section>
   );

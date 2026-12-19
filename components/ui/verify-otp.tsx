@@ -1,134 +1,155 @@
 "use client";
-import Button from "@/components/ui/button";
-import FormInput from "@/components/ui/input";
-import { OTPData, otpSchema } from "@/lib/validation/validation.auth";
-import { useSignIn, useSignUp, useClerk } from "@clerk/nextjs";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useSignIn } from "@clerk/nextjs";
+import { OTPData, otpSchema } from "@/lib/validation/validation.auth";
+import { authErrorMessage } from "@/lib/helper/auth-error";
+import { cn } from "@/lib/utils";
+import AuthAlert from "./auth-alert";
+import Button from "./button";
+import FormInput from "./input";
+import AuthHeader from "./auth-header";
+
+const RESEND_WAIT = 30;
+
+const textButton =
+  "rounded text-[12px] text-dim transition-colors hover:text-accent disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export default function VerifyOTP() {
   const router = useRouter();
-  const params = useSearchParams();
-
-  const email = params.get("email") ?? "";
-  const modeParam = params.get("mode");
-
-  const mode =
-    modeParam === "sign-in" || modeParam === "sign-up" ? modeParam : "sign-in";
-
+  const email = useSearchParams().get("email") ?? "";
   const { signIn } = useSignIn();
-  const { signUp } = useSignUp();
-  const { setActive } = useClerk();
 
-  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [wait, setWait] = useState(RESEND_WAIT);
+  const [resending, setResending] = useState(false);
+
+  // No email in the URL means the user skipped the first step.
+  useEffect(() => {
+    if (!email) router.replace("/sign-in");
+  }, [email, router]);
+
+  // Count down until the code can be sent again.
+  useEffect(() => {
+    if (wait <= 0) return;
+    const id = setTimeout(() => setWait((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [wait]);
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<OTPData>({
     resolver: zodResolver(otpSchema),
-    defaultValues: {
-      code: "",
-    },
+    defaultValues: { code: "" },
   });
 
-  const handleCodeVerification = async ({ code }: OTPData) => {
+  const verify = async ({ code }: OTPData) => {
+    setError(null);
+    setNote(null);
     try {
-      setIsLoading(true);
-      setError(null);
-
-      if (mode === "sign-up") {
-        await signUp?.verifications.verifyEmailCode({ code });
-
-        if (signUp?.status === "complete") {
-          await signUp.finalize({
-            navigate: ({ session, decorateUrl }) => {
-              if (session?.currentTask) return;
-              const url = decorateUrl("/");
-              if (url.startsWith("http")) {
-                window.location.href = url;
-              } else {
-                router.push(url);
-              }
-            },
-          });
-        } else {
-          setError("Verification incomplete. Please try again.");
-        }
-      } else {
-        // sign-in
-        await signIn?.emailCode.verifyCode({ code });
-        if (signIn?.status === "complete") {
-          await setActive?.({ session: signIn.createdSessionId });
-          router.push("/");
-        }
+      const { error } = await signIn.emailCode.verifyCode({ code });
+      if (error) return setError(authErrorMessage(error));
+      if (signIn.status !== "complete") {
+        return setError("Sign-in needs one more step. Try again from the start.");
       }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Invalid code";
-      setError(msg);
-    } finally {
-      setIsLoading(false);
+      await signIn.finalize({
+        navigate: ({ session, decorateUrl }) => {
+          if (session?.currentTask) return;
+          const url = decorateUrl("/");
+          if (url.startsWith("http")) window.location.href = url;
+          else router.push(url);
+        },
+      });
+    } catch (err) {
+      setError(authErrorMessage(err));
     }
   };
 
+  const resend = async () => {
+    setError(null);
+    setNote(null);
+    setResending(true);
+    try {
+      const { error } = await signIn.emailCode.sendCode({ emailAddress: email });
+      if (error) return setError(authErrorMessage(error));
+      setNote("New code sent. Check your inbox.");
+      setWait(RESEND_WAIT);
+    } catch (err) {
+      setError(authErrorMessage(err));
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const busy = isSubmitting || resending;
+  const submit = handleSubmit(verify);
+
   return (
-    <div className="flex mx-auto items-center w-full md:max-w-[420px]">
-      <div className="bg-s1 border border-b1 rounded-xl p-8 w-full mx-4">
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-t3 mb-3">
-            <span className="bg-gr size-2 rounded-full animate-pulse" />
-            fuzail.in / admin
-          </div>
-          <h2 className="font-heading font-extrabold text-[1.6rem] tracking-[-0.03em] leading-[1.1] text-tx">
-            Check your email.
-          </h2>
-          <p className="font-mono text-[12px] text-t3 mt-1.5">
-            We sent a 6-digit code to <span className="text-v3">{email}</span>
-          </p>
-        </div>
+    <div className="glass w-full max-w-[400px] rounded-[26px] px-5 py-7 min-[380px]:px-7 sm:p-9">
+      <AuthHeader
+        title="Check your email"
+        subtitle={
+          <>
+            Enter the 6-digit code we sent to <span className="break-all text-tx">{email}</span>
+          </>
+        }
+      />
 
-        {/* Error */}
-        {error && (
-          <p className="mb-4 font-mono text-[11px] text-red-400 border border-red-400/20 bg-red-400/5 rounded px-3 py-2">
-            {error}
-          </p>
-        )}
+      {error && <AuthAlert>{error}</AuthAlert>}
+      {note && <AuthAlert tone="info">{note}</AuthAlert>}
 
-        {/* Form */}
-        <form onSubmit={handleSubmit(handleCodeVerification)} noValidate>
-          <div className="mb-4">
-            <FormInput
-              autoFocus
-              label="One-time code"
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              placeholder="000000"
-              error={errors.code?.message}
-              {...register("code")}
-            />
-          </div>
-          <Button
-            title={isLoading ? "Verifying..." : "Verify Code"}
-            type="submit"
-            disabled={isLoading}
-            className="w-full py-3.5"
-          />
-        </form>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <FormInput
+          label="6-digit code"
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          autoFocus
+          maxLength={6}
+          placeholder="000000"
+          error={errors.code?.message}
+          inputClassName="py-3.5 indent-[0.5em] text-center text-[clamp(20px,6vw,24px)] font-bold tracking-[0.5em] tabular-nums placeholder:text-chip"
+          {...register("code", {
+            // Digits only; send as soon as all 6 are in (typed, pasted or autofilled).
+            onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+              e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+              if (e.target.value.length === 6 && !busy) submit();
+            },
+          })}
+        />
+        <Button
+          title={isSubmitting ? "Verifying..." : "Verify and sign in"}
+          type="submit"
+          disabled={busy}
+          className="w-full"
+        />
+      </form>
 
-        {/* Back */}
+      <p className="mt-5 text-center text-[11.5px] leading-relaxed text-dim">
+        {"Can't find it? Check your spam folder."}
+      </p>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-gedge pt-5">
         <button
           type="button"
-          onClick={() => router.push(`/${mode}`)}
-          disabled={isLoading}
-          className="w-full mt-3 font-mono text-[11px] text-t4 hover:text-t2 transition-colors"
+          onClick={() => router.push("/sign-in")}
+          disabled={busy}
+          className={textButton}
         >
-          ← Use a different email
+          ← Use another email
+        </button>
+        <button
+          type="button"
+          onClick={resend}
+          disabled={busy || wait > 0}
+          className={cn(textButton, "tabular-nums")}
+        >
+          {resending ? "Sending..." : wait > 0 ? `Resend in ${wait}s` : "Resend code"}
         </button>
       </div>
     </div>

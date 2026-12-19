@@ -1,0 +1,1 @@
+ALTER TABLE "project" ADD COLUMN "metrics" jsonb DEFAULT '[]'::jsonb NOT NULL;
